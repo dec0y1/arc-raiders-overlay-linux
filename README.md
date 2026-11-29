@@ -27,6 +27,16 @@ A tray icon opens Settings and quits the overlay. There is also a command line:
 The overlay starts when Arc starts and stops when Arc exits, so its hotkeys do not take
 Alt+E and friends away from the rest of your desktop.
 
+## Screenshots
+
+![Map window: MetaForge's Buried City map with loot markers, filters and presets](docs/screenshots/map.png)
+
+| Event timers | Shortcuts are changed in Settings |
+|---|---|
+| ![Events panel: events running now and coming up, per map](docs/screenshots/events.png) | ![Settings: click a shortcut and press new keys](docs/screenshots/settings-hotkeys.png) |
+
+![Item search: where to find an item, who sells it, MetaForge's guide](docs/screenshots/item-search.png)
+
 ## Requirements and limits
 
 - **An X11 session. Wayland does not work**: global hotkeys, screen capture and the overlay
