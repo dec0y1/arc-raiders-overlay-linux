@@ -122,7 +122,7 @@ https://arctracker.io. Data is cached locally and fetched sparingly. Thanks to b
 `arc_overlay/mf_style.json` holds MetaForge's map marker categories, names, colours and
 icon file names, copied from metaforge.app so markers look the same as on their map (the
 icons themselves are loaded from MetaForge). It belongs to MetaForge and **will be removed
-if MetaForge asks** - contact me, dec0y1.
+if MetaForge asks** - contact me, [dec0y1](https://github.com/dec0y1).
 
 ## Safety
 
