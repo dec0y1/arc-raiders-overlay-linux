@@ -1,8 +1,11 @@
-# arc-overlay
+# Arc Raiders Overlay for Linux
 
 A Linux stand-in for [MetaForge's Overwolf overlay](https://metaforge.app/arc-raiders) for
 **Arc Raiders**, which Overwolf cannot run on Linux. It runs next to the game (Steam / Proton)
 and shows event timers, an interactive map, needed items and an item scanner.
+
+> **Not a cheat.** No ESP, no aim assist, no wallhacks, no memory reading, no injection.
+> It shows public map and event data and reads only what is already on your screen.
 
 It only takes screenshots and listens for global hotkeys. It never reads or modifies the
 game process or game files, and it does no automation.
