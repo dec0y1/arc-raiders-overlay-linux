@@ -109,6 +109,11 @@ Game data, maps and events from [MetaForge](https://metaforge.app/arc-raiders) -
 https://metaforge.app/arc-raiders. Player progress from [ArcTracker](https://arctracker.io) -
 https://arctracker.io. Data is cached locally and fetched sparingly. Thanks to both.
 
+`arc_overlay/mf_style.json` holds MetaForge's map marker categories, names, colours and
+icon file names, copied from metaforge.app so markers look the same as on their map (the
+icons themselves are loaded from MetaForge). It belongs to MetaForge and **will be removed
+if MetaForge asks** - open an issue or contact the repo owner.
+
 ## Safety
 
 The overlay uses screen capture and global hotkeys only. It never reads or modifies the game
