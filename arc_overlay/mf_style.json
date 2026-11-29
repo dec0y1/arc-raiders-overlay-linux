@@ -1,0 +1,634 @@
+{
+ "source": "MetaForge map categories, metaforge.app _app/immutable/chunks/C4rOA_L3.js, re-copied 2026-10-08",
+ "icon_base": "https://static.metaforge.app/arc-raiders/map-icons/",
+ "categories": {
+  "locations": {
+   "name": "Locations",
+   "variant": "square",
+   "bgColor": "#fff",
+   "scale": ".9",
+   "tint": "#000",
+   "subs": [
+    {
+     "key": "button",
+     "name": "Button",
+     "on": true,
+     "url": "press-button.png"
+    },
+    {
+     "key": "fuel-cell",
+     "name": "Fuel Cell",
+     "on": true,
+     "url": "fuel-cells.png"
+    },
+    {
+     "key": "extraction",
+     "name": "Extraction Point",
+     "on": true,
+     "url": "extraction_mf.png"
+    },
+    {
+     "key": "hatch",
+     "name": "Hatch Extraction",
+     "on": true,
+     "url": "raider_hatch_mf.png"
+    },
+    {
+     "key": "player_spawn",
+     "name": "Player Spawn",
+     "on": true,
+     "url": "spawn_mf.png"
+    },
+    {
+     "key": "supply_station",
+     "name": "Supply Call Station",
+     "on": true,
+     "url": "supply_beacon_mf.png"
+    },
+    {
+     "key": "field_depot",
+     "name": "Field Depot",
+     "on": true,
+     "url": "field_depot_mf.png"
+    },
+    {
+     "key": "field_crate",
+     "name": "Field Crate",
+     "on": true,
+     "url": "field_crate_mf.png",
+     "variant": "pin",
+     "bgColor": "#617aa0",
+     "tint": "#ffffff",
+     "scale": "1"
+    },
+    {
+     "key": "metro_station",
+     "name": "Metro Station",
+     "on": true,
+     "url": "metro.png"
+    },
+    {
+     "key": "metro_entrance",
+     "name": "Metro Entrance",
+     "on": true,
+     "url": "metro_entrance_mf.png"
+    },
+    {
+     "key": "locked_room",
+     "name": "Key room",
+     "on": true,
+     "url": "locked_room_mf.png"
+    },
+    {
+     "key": "breach_room",
+     "name": "Breach Room",
+     "on": true,
+     "url": "breach_room.png"
+    },
+    {
+     "key": "raider_camp",
+     "name": "Raider Camp",
+     "on": true,
+     "url": "raider_camp_mf.png"
+    }
+   ]
+  },
+  "containers": {
+   "name": "Containers",
+   "variant": "pin",
+   "bgColor": "#51554f",
+   "scale": "1",
+   "subs": [
+    {
+     "key": "weapon_case",
+     "name": "Weapon Case",
+     "on": false,
+     "url": "weapon_crate_mf.png"
+    },
+    {
+     "key": "med_crate",
+     "name": "Med Crate",
+     "on": false,
+     "url": "med_crate_mf.png"
+    },
+    {
+     "key": "ammo_crate",
+     "name": "Ammo Crate",
+     "on": false,
+     "url": "ammo_crate_mf.png"
+    },
+    {
+     "key": "breachable_container",
+     "name": "Breachable Container",
+     "on": false,
+     "url": "breachable_container_mf.png"
+    },
+    {
+     "key": "raider_cache",
+     "name": "Raider Cache",
+     "on": false,
+     "url": "raider_cache_mf.png"
+    },
+    {
+     "key": "hurricane_cache",
+     "name": "Hurricane Cache",
+     "on": true,
+     "url": "hurricane_cache_mf.png"
+    },
+    {
+     "key": "combat_supplies",
+     "name": "Combat Supplies",
+     "on": true,
+     "url": "combatsupplies.png"
+    },
+    {
+     "key": "base_container",
+     "name": "Container",
+     "on": false,
+     "url": "container_mf.png"
+    },
+    {
+     "key": "utility_crate",
+     "name": "Grenade Tube",
+     "on": false,
+     "url": "utility_crate_mf.png"
+    },
+    {
+     "key": "car",
+     "name": "Cars",
+     "on": false,
+     "url": "car_boot.png"
+    },
+    {
+     "key": "locker",
+     "name": "Lockers",
+     "on": false,
+     "url": "lockers.png"
+    },
+    {
+     "key": "box",
+     "name": "Boxes",
+     "on": false,
+     "url": "lootbox.png"
+    },
+    {
+     "key": "basket",
+     "name": "Baskets",
+     "on": false,
+     "url": "basket_mf.png"
+    },
+    {
+     "key": "bag",
+     "name": "Bags",
+     "on": false,
+     "url": "lootbox.png"
+    },
+    {
+     "key": "baron_husk",
+     "name": "Baron Husk",
+     "on": false,
+     "url": "baron_husk_70px.png",
+     "variant": "none"
+    },
+    {
+     "key": "deforester_husk",
+     "name": "Deforester Husk",
+     "on": false,
+     "url": "baron_husk_mf.png",
+     "variant": "none"
+    },
+    {
+     "key": "arc_husk",
+     "name": "Arc Husk",
+     "on": false,
+     "url": "arc_courier_mf.png",
+     "variant": "none"
+    },
+    {
+     "key": "wasp_husk",
+     "name": "Wasp Husk",
+     "on": false,
+     "url": "wasp_husk.png",
+     "variant": "none"
+    },
+    {
+     "key": "rocketeer_husk",
+     "name": "Rocketeer Husk",
+     "on": false,
+     "url": "rocketeer_husk.png",
+     "variant": "none"
+    },
+    {
+     "key": "arc_courier",
+     "name": "Arc Courier",
+     "on": false,
+     "url": "arc_courier_mf256.png",
+     "variant": "none"
+    },
+    {
+     "key": "arc_probe",
+     "name": "Arc Probe",
+     "on": false,
+     "url": "arc_probe_mf64.png",
+     "variant": "pin"
+    },
+    {
+     "key": "security_breach",
+     "name": "Security Breach",
+     "on": false,
+     "url": "Security_Breach.png",
+     "variant": "pin"
+    },
+    {
+     "key": "android",
+     "name": "Android",
+     "on": false,
+     "url": "droid.png",
+     "variant": "pin"
+    }
+   ]
+  },
+  "arc": {
+   "name": "Arc",
+   "variant": "pin",
+   "bgColor": "#172B3F",
+   "scale": "1",
+   "subs": [
+    {
+     "key": "tick",
+     "name": "Tick",
+     "on": false,
+     "url": "tick_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "pop",
+     "name": "Pop",
+     "on": false,
+     "url": "pop256.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "fireball",
+     "name": "Fireball",
+     "on": false,
+     "url": "Fireball_new256.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "rollbot",
+     "name": "Surveyor",
+     "on": false,
+     "url": "rollbot_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "comet",
+     "name": "Comet",
+     "on": false,
+     "url": "comet_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "firefly",
+     "name": "Firefly",
+     "on": false,
+     "url": "firefly_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "spotter",
+     "name": "Spotter",
+     "on": false
+    },
+    {
+     "key": "turret",
+     "name": "Turret",
+     "on": false,
+     "url": "turret_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "sentinel",
+     "name": "Sentinel",
+     "on": false,
+     "url": "sentinel_mp.png",
+     "bgColor": "#da6545"
+    },
+    {
+     "key": "snitch",
+     "name": "Snitch",
+     "on": false,
+     "url": "snitch_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "wasp",
+     "name": "Wasp",
+     "on": false,
+     "url": "wasp_mf.png",
+     "bgColor": "#a9462b"
+    },
+    {
+     "key": "hornet ",
+     "name": "Hornet",
+     "on": false,
+     "url": "hornet_mf.png",
+     "bgColor": "#da6545"
+    },
+    {
+     "key": "vaporizer",
+     "name": "Vaporizer",
+     "on": false,
+     "url": "vaporizer.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "shredder",
+     "name": "Shredder",
+     "on": false,
+     "url": "shredder.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "bison",
+     "name": "Leaper",
+     "on": true,
+     "url": "bison_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "rocketeer",
+     "name": "Rocketeer",
+     "on": false,
+     "url": "rocketeer_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "bombardier",
+     "name": "Bombardier",
+     "on": true,
+     "url": "Bombardier.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "bastion",
+     "name": "Bastion",
+     "on": true,
+     "url": "bastion_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "queen",
+     "name": "Queen",
+     "on": true,
+     "url": "queen_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "turbine",
+     "name": "Turbine",
+     "on": true,
+     "url": "turbine_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "matriarch",
+     "name": "Matriarch",
+     "on": false,
+     "url": "matriarch256.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "bully",
+     "name": "Bully",
+     "on": true,
+     "url": "bully_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "hydra",
+     "name": "Hydra",
+     "on": true,
+     "url": "hydra_mf.png",
+     "bgColor": "#f74b25"
+    },
+    {
+     "key": "skulker",
+     "name": "Skulker",
+     "on": false,
+     "url": "skulker_mf.png",
+     "bgColor": "#a9462b"
+    }
+   ]
+  },
+  "nature": {
+   "name": "Nature",
+   "variant": "pin",
+   "bgColor": "#448D44",
+   "scale": "1",
+   "tint": "#ffffff",
+   "subs": [
+    {
+     "key": "olive",
+     "name": "Olive",
+     "on": false,
+     "url": "olive.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "lemons",
+     "name": "Lemons",
+     "on": false,
+     "url": "lemon.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "mushroom",
+     "name": "Mushroom",
+     "on": false,
+     "url": "mushroom.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "prickly-pear",
+     "name": "Prickly Pear",
+     "on": false,
+     "url": "pear.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "great-mullein",
+     "name": "Great Mullein",
+     "on": false,
+     "url": "fern.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "agave",
+     "name": "Agave",
+     "on": false,
+     "url": "agave.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "apricot",
+     "name": "Apricot",
+     "on": false,
+     "url": "apricot.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "moss",
+     "name": "Moss",
+     "on": false,
+     "url": "moss.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "fertilizer",
+     "name": "Fertilizer",
+     "on": false,
+     "url": "fertilizer.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "roots",
+     "name": "Roots",
+     "on": false,
+     "url": "roots.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    },
+    {
+     "key": "candleberries",
+     "name": "Candleberries",
+     "on": false,
+     "url": "berry.png",
+     "bgColor": "#448D44",
+     "tint": "#ffffff"
+    }
+   ]
+  },
+  "quests": {
+   "name": "Quests",
+   "variant": "pin",
+   "bgColor": "#198eb5",
+   "tint": "#ffffff",
+   "scale": "1",
+   "url": "quest_icon_mf.png",
+   "subs": []
+  },
+  "events": {
+   "name": "Events",
+   "variant": "pin",
+   "bgColor": "#DA7D3A",
+   "scale": "1",
+   "subs": [
+    {
+     "key": "antenna",
+     "name": "Antenna",
+     "on": true,
+     "url": "radars.png"
+    },
+    {
+     "key": "bunker",
+     "name": "Hidden Bunker",
+     "on": true,
+     "url": "bunker.png"
+    },
+    {
+     "key": "bird",
+     "name": "Bird Nest",
+     "on": false,
+     "url": "bird_mf256.png"
+    },
+    {
+     "key": "harvester",
+     "name": "Harvester",
+     "on": true,
+     "url": "harvester_event_mf.png"
+    },
+    {
+     "key": "snow_pile",
+     "name": "Snow Pile",
+     "on": false,
+     "url": "snowflake.png",
+     "variant": "pin"
+    },
+    {
+     "key": "locked_gate_key",
+     "name": "Locked Gate Key",
+     "on": true,
+     "url": "key.png",
+     "variant": "pin"
+    },
+    {
+     "key": "puzzle_button",
+     "name": "Puzzle Button",
+     "on": true,
+     "url": "press-button.png",
+     "variant": "pin"
+    },
+    {
+     "key": "mine",
+     "name": "Mine",
+     "on": true,
+     "url": "mine.png",
+     "variant": "pin"
+    },
+    {
+     "key": "assessor",
+     "name": "Assessor",
+     "on": false,
+     "url": "arcaccessor.png",
+     "variant": "pin"
+    },
+    {
+     "key": "ship_model",
+     "name": "Ship Model",
+     "on": true,
+     "url": "sailboat.png",
+     "variant": "pin"
+    },
+    {
+     "key": "dig_spot",
+     "name": "Dig Spot",
+     "on": true,
+     "url": "digspot.png",
+     "variant": "pin"
+    },
+    {
+     "key": "emperor_payload",
+     "name": "Emperor Payload",
+     "on": true,
+     "url": "emperor_payload.png",
+     "variant": "pin"
+    },
+    {
+     "key": "carrier_hatch",
+     "name": "Carrier Hatch",
+     "on": true,
+     "url": "carrier_hatch.png",
+     "variant": "pin"
+    },
+    {
+     "key": "calibrated_transmitter",
+     "name": "Calibrated Transmitter",
+     "on": true,
+     "url": "calibrated_transmitter.png",
+     "variant": "pin"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+# pip-installable dependencies (install.sh puts them in a venv that also sees the
+# distro's PyGObject / cairo, which pip cannot build without compilers + GTK headers).
+numpy
+opencv-python-headless
+Pillow
+python-xlib
+tomli; python_version < "3.11"

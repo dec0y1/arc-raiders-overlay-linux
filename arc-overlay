@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""arc-overlay - Linux stand-in for the MetaForge Arc Raiders overlay.
+
+See ~/Performance/arc-overlay/PLAN.md.
+
+  arc-overlay --run               start the overlay (events panel, alerts, hotkeys, tray)
+  arc-overlay --watch             start the overlay whenever Arc runs, stop it when Arc exits
+                                  (this is what arc-overlay.service runs)
+  arc-overlay --off               turn the overlay off until Arc is next launched
+  arc-overlay --on                undo --off (it starts again if Arc is running)
+  arc-overlay --action NAME       drive the running overlay: toggle-events, move-events,
+                                  settings, test-alert, refresh, quit
+  arc-overlay --refresh [--all]   pull fresh data now (--all adds map markers)
+  arc-overlay --status            what is cached, how old, when Link last synced
+  arc-overlay --events [HOURS]    running now + starting within HOURS (default 6)
+  arc-overlay --item TEXT         look an item up: value, recycling, who needs it
+  arc-overlay --needed [--now]    everything still needed (--now: actionable only)
+  arc-overlay --blueprints        blueprints not yet learned
+  arc-overlay --scan-file PNG     run the scanner on a saved screenshot (tuning); uses the
+                                  cursor stored in the sample's .json, or --cursor X,Y
+  --offline                       never touch the network, use the cache only
+"""
+import argparse
+import os
+import sys
+import time
+from datetime import datetime
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from arc_overlay import config, store                         # noqa: E402
+from arc_overlay.model import Data, en                         # noqa: E402
+
+
+def ago(seconds):
+    s = int(seconds)
+    if s < 90:
+        return f"{s}s"
+    if s < 5400:
+        return f"{s // 60}m"
+    if s < 172800:
+        return f"{s // 3600}h{s % 3600 // 60:02d}m"
+    return f"{s // 86400}d"
+
+
+def hhmm(ms):
+    return datetime.fromtimestamp(ms / 1000).strftime("%H:%M")
+
+
+def qtys(d, data):
+    return ", ".join(f"{q}x {data.name(i)}" for i, q in d.items()) if d else "-"
+
+
+def warn_stale(data):
+    for name, r in data.stale().items():
+        print(f"  ! {name}: using copy from {ago(r.age)} ago ({r.error})", file=sys.stderr)
+
+
+def cmd_refresh(args):
+    names = list(store.SOURCES) if args.all else store.CORE
+    bad = 0
+    for n in names:
+        try:
+            r = store.get(n, force=True)
+            state = f"STALE ({r.error})" if r.stale else "ok"
+            bad += r.stale
+        except (store.Unavailable, config.ConfigError) as e:
+            state, bad = f"FAILED: {e}", bad + 1
+        print(f"  {n:18} {state}")
+    return 1 if bad else 0
+
+
+def cmd_status(args):
+    now = time.time()
+    print(f"config  {config.CONFIG_FILE}")
+    try:
+        config.arctracker_keys()
+        print("keys    ArcTracker app + user key present")
+    except config.ConfigError as e:
+        print(f"keys    MISSING - {e}")
+    print(f"cache   {config.CACHE_DIR}\n")
+    for n in store.SOURCES:
+        fetched, max_age = store.cache_info(n)
+        if fetched is None:
+            state = "not cached" if n in store.CORE else "not cached (fetched on demand)"
+        else:
+            age = now - fetched
+            state = f"{ago(age):>7} old  " + ("fresh" if age < max_age else "due")
+        print(f"  {n:18} {state}")
+    try:
+        synced = store.get("my_stash", offline=True).data.get("syncedAt")
+        if synced:
+            t = datetime.fromisoformat(synced.replace("Z", "+00:00")).astimezone()
+            print(f"\nLink last synced your game data {ago(now - t.timestamp())} ago "
+                  f"({t:%Y-%m-%d %H:%M}). Press 'Sync now' in ARC Tracker Link to update.")
+    except store.Unavailable:
+        pass
+    return 0
+
+
+def cmd_events(args, data):
+    now = time.time() * 1000
+    evs = data.events(args.events)
+    live = [e for e, a in evs if a]
+    soon = [e for e, a in evs if not a]
+    print("NOW")
+    for e in live or []:
+        print(f"  {e['name']:24} {e['map']:14} ends {hhmm(e['endTime'])} (in {ago((e['endTime'] - now) / 1000)})")
+    if not live:
+        print("  (nothing running)")
+    print(f"\nNEXT {args.events}h")
+    for e in soon:
+        print(f"  {hhmm(e['startTime'])}  in {ago((e['startTime'] - now) / 1000):>6}  {e['name']:24} {e['map']}")
+    if not soon:
+        print("  (nothing scheduled)")
+    return 0
+
+
+def cmd_item(args, data):
+    ids = data.find(args.item)
+    if not ids:
+        print(f"no item matches '{args.item}'")
+        return 1
+    it = data.items[ids[0]]
+    if len(ids) > 1 and en(it["name"]).lower() != args.item.lower():
+        print("also matched: " + ", ".join(data.name(i) for i in ids[1:]) + "\n")
+    need = data.needed().get(it["id"], [])
+    have = data.stash.get(it["id"], 0)
+    print(f"{en(it['name'])}  ({it.get('type', '?')}, {it.get('rarity', '?')})")
+    print(f"  sell value  {it.get('value', 0):,}")
+    print(f"  recycles    {qtys(it.get('recyclesInto'), data)}")
+    print(f"  salvages    {qtys(it.get('salvagesInto'), data)}")
+    print(f"  in stash    {have}")
+    bp = next((b for b in data.blueprints if b["id"] == it["id"] or b.get("targetItemId") == it["id"]), None)
+    if bp:
+        what = "this blueprint" if bp["id"] == it["id"] else "its blueprint"
+        print(f"  blueprint   {what} is {'learned' if bp['learned'] else 'NOT learned'}")
+    if need:
+        total = sum(n.qty for n in need)
+        print(f"  NEEDED      {total} total, have {have}" + (f", short {total - have}" if total > have else " - covered"))
+        for n in sorted(need, key=lambda n: not n.now):
+            print(f"    {n.qty:>4}  {n.kind:8} {n.source}" + ("   <- now" if n.now else ""))
+    else:
+        print("  not needed for any quest, hideout level or project")
+    return 0
+
+
+def cmd_needed(args, data):
+    have = data.stash
+    rows = []
+    for item_id, needs in data.needed().items():
+        if args.now:
+            needs = [n for n in needs if n.now]
+        if not needs:
+            continue
+        total = sum(n.qty for n in needs)
+        rows.append((max(total - have.get(item_id, 0), 0), data.name(item_id), total, have.get(item_id, 0), needs))
+    rows.sort(key=lambda r: (-r[0], r[1]))
+    scope = "actionable now" if args.now else "all unfinished quests, hideout levels and projects"
+    print(f"Needed items - {scope}\n")
+    print(f"  {'short':>5} {'need':>5} {'have':>5}  item")
+    for short, name, total, h, needs in rows:
+        srcs = "; ".join(f"{n.qty} {n.source}" for n in needs)
+        print(f"  {short or '':>5} {total:>5} {h:>5}  {name:28} {srcs}")
+    print(f"\n{len(rows)} items, {sum(1 for r in rows if r[0])} still short")
+    return 0
+
+
+def cmd_blueprints(args, data):
+    have = data.stash
+    missing = [b for b in data.blueprints if not b["learned"]]
+    missing.sort(key=lambda b: (b.get("category", ""), b["name"]))
+    print(f"{len(missing)} blueprints not learned\n")
+    cat = None
+    for b in missing:
+        if b.get("category") != cat:
+            cat = b.get("category")
+            print(f"{cat}")
+        note = "   <- IN STASH, go learn it" if have.get(b["id"]) else ""
+        print(f"  {b['name']:34} {b.get('rarity', '')}{note}")
+    return 0
+
+
+def cmd_scan_file(args, data):
+    import json
+    from PIL import Image
+    from arc_overlay import scanner
+    img = Image.open(args.scan_file).convert("RGB")
+    if args.cursor:
+        cx, cy = map(int, args.cursor.split(","))
+    else:
+        meta = os.path.splitext(args.scan_file)[0] + ".json"
+        cx, cy = json.load(open(meta))["cursor"] if os.path.exists(meta) else (img.width // 2, img.height // 2)
+    res = scanner.scan_image(img, cx, cy, data.names)
+    print(f"cursor {cx},{cy}  tooltip {res.box or 'NOT FOUND'}  ms {res.ms}")
+    for l in res.lines:
+        print(f"  h{l.height:>3} c{l.conf:>4.0f}  {l.text}")
+    print(f"\n=> {data.name(res.item_id) if res.item_id else 'NO MATCH'}  score {res.score:.3f}  from {res.text!r}")
+    return 0 if res.item_id else 1
+
+
+def main():
+    p = argparse.ArgumentParser(description="Arc Raiders overlay for Linux")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--run", action="store_true")
+    g.add_argument("--watch", action="store_true")
+    g.add_argument("--action", metavar="NAME")
+    g.add_argument("--off", action="store_true")
+    g.add_argument("--on", action="store_true")
+    g.add_argument("--refresh", action="store_true")
+    g.add_argument("--status", action="store_true")
+    g.add_argument("--events", nargs="?", type=float, const=6, metavar="HOURS")
+    g.add_argument("--item", metavar="TEXT")
+    g.add_argument("--sync", action="store_true",
+                   help="ArcTracker's Sync now page in a built-in window; works with Arc closed too")
+    g.add_argument("--items", nargs="?", const="", metavar="TEXT",
+                   help="item search window (MetaForge database); works with Arc closed too")
+    g.add_argument("--needed", action="store_true")
+    g.add_argument("--blueprints", action="store_true")
+    g.add_argument("--scan-file", metavar="PNG")
+    p.add_argument("--all", action="store_true", help="with --refresh: include map markers")
+    p.add_argument("--now", action="store_true", help="with --needed: actionable only")
+    p.add_argument("--offline", action="store_true", help="use the cache only")
+    p.add_argument("--cursor", metavar="X,Y", help="with --scan-file: cursor position in the image")
+    args = p.parse_args()
+
+    if args.run:
+        from arc_overlay import app
+        return app.run()
+    if args.watch:
+        from arc_overlay import watch
+        return watch.run(os.path.realpath(__file__))
+    if args.off or args.on:
+        from arc_overlay import app, watch
+        if args.on:
+            watch.unsuppress()
+            print("overlay allowed again - it starts within a few seconds if Arc is running")
+        else:
+            if app.is_running():
+                app.remote("off")
+            else:
+                watch.suppress(watch.game_pids())
+            print("overlay off until Arc is next launched (undo: arc-overlay --on)")
+        return 0
+    if args.sync:
+        from arc_overlay import app
+        if app.is_running():
+            try:
+                app.remote("sync")
+                return 0
+            except Exception:
+                pass
+        from arc_overlay.sync_window import run_standalone as run_sync
+        return run_sync()
+    if args.items is not None:
+        from arc_overlay import app
+        if app.is_running():                 # Arc is up: use the overlay's window (has Show on map)
+            try:
+                app.remote("search-items-for", args.items)
+                return 0
+            except Exception:                # an overlay started before this feature existed
+                pass
+        from arc_overlay.item_search import run_standalone
+        return run_standalone(args.items)
+    if args.action:
+        from arc_overlay import app
+        if args.action not in app.ACTIONS:
+            p.error(f"--action must be one of: {', '.join(app.ACTIONS)}")
+        if not app.remote(args.action):
+            print("arc-overlay is not running (start it with --run)", file=sys.stderr)
+            return 1
+        return 0
+    if args.refresh:
+        return cmd_refresh(args)
+    if args.status:
+        return cmd_status(args)
+    data = Data(offline=args.offline)
+    try:
+        if args.events is not None:
+            rc = cmd_events(args, data)
+        elif args.item:
+            rc = cmd_item(args, data)
+        elif args.needed:
+            rc = cmd_needed(args, data)
+        elif args.scan_file:
+            rc = cmd_scan_file(args, data)
+        else:
+            rc = cmd_blueprints(args, data)
+    except (store.Unavailable, config.ConfigError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    warn_stale(data)
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
