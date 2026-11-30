@@ -521,6 +521,13 @@ def map_switch_deferred():
             GLib.MainContext.default().iteration(False)
         assert order == ["layer", "load"] and mp.mid == "spaceport", order
         assert mp.raid_clock and mp.raid_clock[0] == "spaceport", "clock set after the load"
+        # Arc's map closing (mid None) must leave the map window where it is: it fell back
+        # to Dam at every close, so the window and the in-game markers left your map
+        for _ in range(3):
+            app._ingame_update(None, None)
+            GLib.MainContext.default().iteration(False)
+        assert mp.mid == "spaceport" and order.count("load") == 1, (mp.mid, order)
+        assert app.prefs["map"]["map"] == "spaceport"
     finally:
         mp.load_map, L.update = ol, ou
         mp.raid_clock = None

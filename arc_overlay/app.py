@@ -500,7 +500,9 @@ class App(Gtk.Application):
 
     def _ingame_map_follow(self, mid, player):
         """Everything the map window takes from the tracker, after its load_map."""
-        if getattr(self, "_load_pending", None) == mid:
+        # mid is None when Arc's map closes: None == "no switch pending" must not load a
+        # map (it fell back to Dam and the map window left the map you were on, 2026-11-29)
+        if mid and getattr(self, "_load_pending", None) == mid:
             self._load_pending = None
             if mid != self.map_panel.mid:
                 self.map_panel.load_map(mid)
