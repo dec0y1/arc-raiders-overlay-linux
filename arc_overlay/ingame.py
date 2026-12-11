@@ -141,6 +141,18 @@ TITLE_WHITE_MIN = 0.02                   # share of near-white pixels in the tit
 # so they stay out of maps.EVENT_BITS. map_panel only looks names up in EVENT_BITS
 # (`if n in bits`), so an unknown name there is harmless.
 NO_BIT_EVENTS = {"buried-city": ("Bird City",)}
+
+# Maps whose exits Arc keeps drawing when the map itself is hidden. Pendola Pass's
+# Snowblind covers everything but a small square around you, but its 4 gondola
+# exits ("Gondola Transceiver") stay on screen; on 2026-12-10 the 4 icons fitted
+# MetaForge's 4 `locations/extraction` points to within 0.7 px. When SIFT finds
+# no map, the icons give the transform instead (scale + shift; Arc never rotates).
+EXIT_ANCHORS = {"pendola-pass": "extraction"}
+EXIT_ICON_PX = (18, 38)        # the icon's box at 1080p, any zoom (24 px; 32 hovered)
+EXIT_WHITE = 200
+EXIT_FIT_PX = 3.0              # screen px an icon may sit off its exit
+EXIT_MIN = 3                   # icons that must fit: 2 fit by chance too easily
+EXIT_SCALE = (0.3, 12.0)       # z4 world px per screen px Arc's zoom can give
 # tesseract's CLI arms SIGFPE on float overflow, and --psm 7 + a whitelist overflows on
 # junk (the game world behind a closed map): 94 core dumps by 2026-11-10. See nofpe.c.
 _NOFPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nofpe.so")
@@ -288,6 +300,77 @@ def _paint(img, shapes, value, scale=1.0, off=(0, 0)):
         else:
             x1, y1, x2, y2 = (int((v - o) * scale) for v, o in zip(sh, (ox, oy, ox, oy)))
             img[max(y1 - 2, 0):max(y2 + 2, 0), max(x1 - 2, 0):max(x2 + 2, 0)] = value
+
+
+def find_exit_icons(gray, keep=None, scale=1.0):
+    """Centres (viewport px) of white square icons of an exit's size. keep: mask,
+    0 where icons are not looked for (Arc's panels: the legend has one too)."""
+    n, _, st, _ = cv2.connectedComponentsWithStats((gray >= EXIT_WHITE).astype(np.uint8), connectivity=8)
+    lo, hi = EXIT_ICON_PX[0] * scale, EXIT_ICON_PX[1] * scale
+    out = []
+    for x, y, w, h, a in st[1:]:
+        if not (lo <= w <= hi and lo <= h <= hi and abs(int(w) - int(h)) <= 0.2 * max(w, h)
+                and 0.15 <= a / (w * h) <= 0.8):
+            continue
+        c = (x + w / 2, y + h / 2)
+        if keep is not None and not keep[min(int(c[1]), keep.shape[0] - 1), min(int(c[0]), keep.shape[1] - 1)]:
+            continue
+        if all(np.hypot(c[0] - o[0], c[1] - o[1]) > 8 * scale for o in out):   # hovered: two outlines
+            out.append(c)
+    return out
+
+
+def fit_exits(icons, world):
+    """(A, fitted, worst px) mapping viewport px -> z4 world px from icons on
+    screen and the exits' world points, or None. Needs EXIT_MIN icons to agree,
+    and no other fit as good (ambiguous)."""
+    P, W = np.float64(icons), np.float64(world)
+    if len(P) < EXIT_MIN or len(W) < EXIT_MIN:
+        return None
+    fits = []
+    for i in range(len(P)):
+        for j in range(i + 1, len(P)):
+            dp = P[j] - P[i]
+            lp = np.hypot(*dp)
+            if lp < 10:
+                continue
+            for a in range(len(W)):
+                for b in range(len(W)):
+                    if a == b:
+                        continue
+                    dw = W[b] - W[a]
+                    sc = np.hypot(*dw) / lp
+                    if not EXIT_SCALE[0] < sc < EXIT_SCALE[1]:
+                        continue
+                    cross = dp[0] * dw[1] - dp[1] * dw[0]
+                    if abs(cross) / (lp * np.hypot(*dw)) > 0.03:     # > ~1.7 deg apart: Arc doesn't rotate
+                        continue
+                    if dp @ dw <= 0:
+                        continue
+                    t = W[a] - sc * P[i]
+                    d = np.hypot(*((P * sc + t)[:, None] - W[None]).transpose(2, 0, 1)).min(1) / sc
+                    ok = d < EXIT_FIT_PX
+                    if ok.sum() < EXIT_MIN:
+                        continue
+                    # refine on every fitted icon (least squares, scale + shift)
+                    Pk = P[ok]
+                    Wk = W[np.hypot(*((Pk * sc + t)[:, None] - W[None]).transpose(2, 0, 1)).argmin(1)]
+                    pc, wc = Pk.mean(0), Wk.mean(0)
+                    sc = float(((Pk - pc) * (Wk - wc)).sum() / max(((Pk - pc) ** 2).sum(), 1e-9))
+                    t = wc - sc * pc
+                    worst = float((np.hypot(*(Pk * sc + t - Wk).T) / sc).max())
+                    if worst < EXIT_FIT_PX:
+                        fits.append((int(ok.sum()), worst, sc, t))
+    if not fits:
+        return None
+    fits.sort(key=lambda f: (-f[0], f[1]))
+    n, worst, sc, t = fits[0]
+    for m_, w_, s2, t2 in fits[1:]:
+        if m_ < n:
+            break
+        if abs(s2 - sc) / sc > 0.02 or np.hypot(*(t2 - t)) > 3 * sc:    # same count, other place
+            return None
+    return np.float64([[sc, 0, t[0]], [0, sc, t[1]]]), n, worst
 
 
 class Reference:
@@ -456,6 +539,8 @@ class Tracker:
         self.last_release = self.last_scroll = self.last_key = 0.0
         self.open_gen = 0                         # +1 per map open: the follower drops its old frame
         self.sift = cv2.SIFT_create(nfeatures=1500)
+        self._exit_world = {}                   # mid -> exits in z4 world px (EXIT_ANCHORS)
+        self._exit_logged = None
         threading.Thread(target=self._control, daemon=True).start()
         threading.Thread(target=self._follow, daemon=True).start()
         threading.Thread(target=self._keys, daemon=True).start()
@@ -614,7 +699,32 @@ class Tracker:
                         self.floor_seen[mid] = L
                         self.layer = L
                     return A
-        return None
+        return self._exit_match(gray)
+
+    def _exit_match(self, gray):
+        """No map to match (Snowblind): lock on to the exits Arc still draws."""
+        sub = EXIT_ANCHORS.get(self.mid)
+        if sub is None:
+            return None
+        if self._exit_world.get(self.mid) is None:
+            try:
+                m = MAPS[self.mid]
+                data = store.get(f"map_{self.mid}", offline=True).data["allData"]
+                self._exit_world[self.mid] = [m.to_px(d["lat"], d["lng"], REF_ZOOM) for d in data
+                                              if d["category"] == "locations" and d["subcategory"] == sub]
+            except Exception as e:
+                log(f"{self.mid}: no exit positions for the Snowblind lock-on: {e!r}")
+                self._exit_world[self.mid] = []
+        icons = find_exit_icons(gray, self._mask(gray.shape), self.g.height / 1080)
+        fit = fit_exits(icons, self._exit_world[self.mid])
+        if fit is None:
+            return None
+        A, n, worst = fit
+        if self._exit_logged != self.open_gen:
+            self._exit_logged = self.open_gen
+            log(f"{self.mid}: map hidden - locked on by {n} of its exits (off by {worst:.1f} px at most)")
+        self.last_scale = float(1 / A[0, 0])
+        return A
 
     # ---- control thread -------------------------------------------------------
     def _control(self):

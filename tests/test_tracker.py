@@ -524,5 +524,30 @@ if fails or "-v" in sys.argv:
     print("--- tracker log")
     for t, m in logs:
         print(f"  {t - logs[0][0]:6.2f}  {m}"[:120])
+# Snowblind (Pendola Pass): the map is hidden, its 4 exits are not. The exit
+# icons alone must place the map; the clear square around you on this frame was
+# 15 z4 px from a normal lock 18 s earlier (2026-12-10).
+_sb = os.path.join(HERE, "frames", "pendola-snowblind.jpg")
+if os.path.exists(_sb):
+    import json as _json
+    _m = maps.MAPS["pendola-pass"]
+    _rows = _json.load(open(ingame.config.CACHE_DIR / "map_pendola-pass.json"))["data"]["allData"]
+    _W = [_m.to_px(d["lat"], d["lng"], 4) for d in _rows if d["subcategory"] == "extraction"]
+
+    def _keep(shape):
+        k = np.full(shape, 255, np.uint8)
+        for x1, y1, x2, y2 in ingame.PANELS:
+            k[max(y1 - VY, 0):max(y2 - VY, 0), max(x1 - VX, 0):max(x2 - VX, 0)] = 0
+        return k
+    _g = np.array(Image.open(_sb).convert("L"))
+    _fit = ingame.fit_exits(ingame.find_exit_icons(_g, _keep(_g.shape)), _W)
+    _me = _fit[0] @ [1036, 125, 1] if _fit else None
+    check("Snowblind: the 4 exit icons place the hidden map", _fit is not None and _fit[1] == 4
+          and abs(_fit[0][0, 0] - 5.596) < 0.05 and np.hypot(*(_me - (4786, 2385))) < 40,
+          f"{_fit[1]} exits, {_fit[0][0, 0]:.3f} world px per screen px, you at {_me.round()}" if _fit else "no fit")
+    _false = [f for f in FRAMES if ingame.fit_exits(ingame.find_exit_icons(
+        np.array(Image.open(os.path.join(HERE, "frames", f)).convert("L"))), _W)]
+    check("  ...and no other saved frame fits Pendola's exits", not _false, _false)
+
 print("TRACKER", "OK" if not fails else f"FAILED: {fails}", flush=True)
 os._exit(1 if fails else 0)                                  # the tracker's threads never end

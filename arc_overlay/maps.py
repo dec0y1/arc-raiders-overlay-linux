@@ -108,7 +108,7 @@ EVENT_BITS = {
                   "Locked Gate": 13, "Close Scrutiny": 14},
     "stella-montis": {"Night Raid": 7},
     "riven-tides": {"Night Raid": 7, "Beachcombing": 15},
-    "pendola-pass": {"Night Raid": 7, "ARC Frigate": 16, "Redirection": 17},
+    "pendola-pass": {"Night Raid": 7, "ARC Frigate": 16, "Redirection": 17, "Snowblind": 18},
 }
 
 
